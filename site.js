@@ -26,6 +26,11 @@ function counters(root){
 let io;
 function observe(){
   io&&io.disconnect();
+  const reveals = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window)) {
+    reveals.forEach(element => element.classList.add('in'));
+    return;
+  }
   io=new IntersectionObserver(es=>es.forEach(e=>{
     if(e.isIntersecting){
       e.target.classList.add('in');
@@ -33,7 +38,7 @@ function observe(){
       io.unobserve(e.target)
     }
   }),{threshold:.15});
-  document.querySelectorAll('.rv').forEach(n=>io.observe(n))
+  reveals.forEach(n=>io.observe(n))
 }
 
 /* Light = sunrise; dark = sunset. CSS owns the scene and popup palette. */
@@ -43,10 +48,10 @@ function observe(){
   function apply(theme){
     const dark=theme==='dark';
     root.setAttribute('data-theme',dark?'dark':'light');
-    if(meta)meta.setAttribute('content',dark?'#0b1220':'#f2eee7');
+    if(meta)meta.setAttribute('content',dark?'#101a27':'#edf2f7');
     if(btn){
-      btn.setAttribute('aria-label',dark?'Switch to sunrise':'Switch to sunset');
-      btn.title=dark?'Switch to sunrise':'Switch to sunset';
+      btn.setAttribute('aria-label', dark ? 'Use light theme' : 'Use dark theme');
+      btn.title = btn.getAttribute('aria-label');
     }
   }
 
@@ -90,23 +95,32 @@ function observe(){
   });
 })();
 
-/* Role rotator (home page) */
-(function(){
-  const e=$('#rot');
-  if(!e)return;
-  const W=['power-distribution monitoring systems','embedded firmware','industrial IoT devices','transformer protection and control','robots that snap together'];
-  let wi=0;
-  setInterval(()=>{
-    e.style.opacity=0;
-    setTimeout(()=>{
-      wi=(wi+1)%W.length;
-      e.textContent=W[wi];
-      e.style.opacity=1
-    },300)
-  },2600)
-})();
-
 const yr=$('#yr');
 if(yr)yr.textContent=new Date().getFullYear();
 
 observe();
+
+// Follow a hovering pointer and center the pupils when it leaves.
+document.querySelectorAll('.robot-avatar').forEach(avatar => {
+  const eyes = avatar.querySelectorAll('.robot-eye');
+
+  avatar.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    eyes.forEach(eye => {
+      const bounds = eye.getBoundingClientRect();
+      const x = event.clientX - (bounds.left + bounds.width / 2);
+      const y = event.clientY - (bounds.top + bounds.height / 2);
+      const range = bounds.width * .22;
+      const scale = range / Math.max(bounds.width, Math.hypot(x, y));
+      eye.style.setProperty('--eye-x', x * scale + 'px');
+      eye.style.setProperty('--eye-y', y * scale + 'px');
+    });
+  });
+
+  avatar.addEventListener('pointerleave', () => {
+    eyes.forEach(eye => {
+      eye.style.removeProperty('--eye-x');
+      eye.style.removeProperty('--eye-y');
+    });
+  });
+});

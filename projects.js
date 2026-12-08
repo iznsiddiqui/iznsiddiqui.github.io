@@ -108,7 +108,7 @@ const INDUSTRY=[
  id:'apms',title:'APMS: Asset Protection and Management System',ctx:'Thal Engineering',year:'2026',status:'Field trial: 5 units deployed',
  tags:['Embedded','Power Distribution'],specs:['STM32','GSM','220 VAC / 5 VDC','25-200 kVA'],
  grad:'linear-gradient(135deg,#334155,#7c2d12)',bg:'assets/APMS.png',
- summary:'A system for power distribution companies that provides remote control, monitoring and load shedding of distribution transformers from the LT side, plus energy metering including active power, energy and phase-wise current and voltage. It can trip the supply on low or high oil level, high temperature or power parameters, and it trips instantly even without GSM communication.',
+ summary:'A system for power distribution companies that provides remote control, monitoring and load shedding of distribution transformers from the LT side, plus energy metering including active power, energy and phase-wise current and voltage. It can trip the supply on low or high oil level, high temperature or power parameters, The local trip logic operates independently of GSM communication.',
  role:'Firmware and circuit design, control wiring and enclosure design.',stack:'STM32 microcontroller with GSM communication; local trip logic that works without GSM.',
  mets:[{v:5,d:0,u:' s',l:'Response time'},{v:5,d:0,u:'',l:'Units deployed in the field'},{v:200,d:0,u:' kVA',l:'Largest transformer size supported'}],
  verify:['Field trial on live networks.'],
@@ -235,9 +235,9 @@ function openProject(id){const d=$('#dlg'),p=PROJECTS.find(x=>x.id==id);if(!p)re
    ${SHOW&&p.id==='buildit'&&!p.video?`<h4>Dashboard Interface</h4><div class="video-placeholder">Dashboard Interface video slot. Add its Google Drive or YouTube URL to the Build-IT <code>video</code> field in the PROJECTS section.</div>`:''}
    ${flowMarkup(p)}
    ${p.id==='buildit'?`<h4>Try block coding</h4>${buildRobotWidget()}`:''}
-   ${p.widget=='arm'?`<h4>Try the geometry</h4><div class="pg"><canvas id="arm" width="380" height="240"></canvas><div>
-    <label>Shoulder <span id="v1"></span></label><input id="s1" type="range" min="0" max="180" value="60">
-    <label>Elbow <span id="v2"></span></label><input id="s2" type="range" min="0" max="180" value="110">
+   ${p.widget=='arm'?`<h4>Try the geometry</h4><div class="pg"><canvas id="arm" width="380" height="240" role="img" aria-label="Side view of the arm as shoulder and elbow angles change"></canvas><div>
+    <label for="s1">Shoulder <span id="v1"></span></label><input id="s1" type="range" min="0" max="180" value="60">
+    <label for="s2">Elbow <span id="v2"></span></label><input id="s2" type="range" min="0" max="180" value="110">
     <p id="ee" style="color:var(--a);font-size:15px"></p></div></div>`:''}
    ${pics(p.pics,p.title)}
    <h4>Highlights</h4><ul>${p.highlights.map(h=>`<li>${h}</li>`).join('')}</ul>
@@ -268,7 +268,7 @@ function initBuildRobotWidget(d){
  const cols=10,rows=6,cell=50;
  function draw(state){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#0b1330';ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.strokeStyle='#25335f';ctx.lineWidth=1;for(let x=0;x<=cols;x++){ctx.beginPath();ctx.moveTo(x*cell,0);ctx.lineTo(x*cell,canvas.height);ctx.stroke()}for(let y=0;y<=rows;y++){ctx.beginPath();ctx.moveTo(0,y*cell);ctx.lineTo(canvas.width,y*cell);ctx.stroke()}
-  const cx=(state.x+.5)*cell,cy=(state.y+.5)*cell;ctx.save();ctx.translate(cx,cy);ctx.rotate(state.angle);
+  const cx=(state.x+.5)*cell,cy=(state.y+.5)*cell;ctx.save();ctx.translate(cx,cy);ctx.rotate(state.angle + Math.PI/2);
   ctx.fillStyle='#f2c94c';ctx.strokeStyle='#fff1b8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(13,14);ctx.lineTo(0,8);ctx.lineTo(-13,14);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='#0b1330';ctx.beginPath();ctx.arc(0,2,3,0,Math.PI*2);ctx.fill();ctx.restore();
  }
